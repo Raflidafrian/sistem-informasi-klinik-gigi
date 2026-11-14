@@ -17,33 +17,63 @@
         </p>
     </div>
 
-    {{-- FILTER TANGGAL --}}
-    <div class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
-        <form
-            method="GET"
-            action="{{ route('dokter.appointments.index') }}"
-            class="flex flex-col sm:flex-row sm:items-end gap-4"
+    
+{{-- FILTER TANGGAL --}}
+<div class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
+
+    <form
+        method="GET"
+        action="{{ route('dokter.appointments.index') }}"
+        class="flex flex-col sm:flex-row sm:items-end gap-4"
+    >
+
+        {{-- INPUT TANGGAL --}}
+        <div class="w-full sm:w-auto">
+
+            <label
+                for="date"
+                class="block text-sm font-medium text-slate-700 mb-2"
+            >
+                Tanggal
+            </label>
+
+            <input
+                type="date"
+                name="date"
+                id="date"
+                value="{{ $date }}"
+                class="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+            >
+
+        </div>
+
+        {{-- TOMBOL TAMPILKAN --}}
+        <button
+            type="submit"
+            class="inline-flex w-full sm:w-auto min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
-            <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">
-                    Tanggal
-                </label>
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21 21l-5.2-5.2m2.2-5.3a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z"
+                />
+            </svg>
 
-                <input
-                    type="date"
-                    name="date"
-                    value="{{ $date }}"
-                    class="w-full sm:w-auto border border-slate-300 rounded-lg px-4 py-2"
-                >
-            </div>
+            Tampilkan
+        </button>
 
-            <button
-                type="submit"
-                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
-                Tampilkan
-            </button>
-        </form>
-    </div>
+    </form>
+
+</div>
+
 
     {{-- TABLE --}}
     <div class="w-full max-w-full bg-white rounded-xl border border-slate-200">

@@ -15,12 +15,13 @@ use App\Http\Controllers\Doctor\DentalRecordController;
 use App\Http\Controllers\Doctor\AppointmentController;
 use App\Http\Controllers\Doctor\PrescriptionController;
 
-//Login
+// Admin
 use App\Http\Controllers\Admin\LoginHistoryController;
-
 
 // Demo
 use App\Http\Middleware\DemoReadOnlyMiddleware;
+
+
 // ======================================================
 // HALAMAN UTAMA
 // ======================================================
@@ -51,7 +52,7 @@ Route::get('/dashboard', function () {
     if ($role === 'pasien') {
         return redirect()->route('pasien.dashboard');
     }
-    
+
     if ($role === 'demo') {
         return redirect()->route('admin.dashboard');
     }
@@ -83,7 +84,11 @@ Route::middleware('auth')->group(function () {
 // ADMIN
 // ======================================================
 
-Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
+Route::middleware([
+    'auth',
+    'role:admin,demo',
+    DemoReadOnlyMiddleware::class,
+])
     ->prefix('admin')
     ->group(function () {
 
@@ -103,8 +108,8 @@ Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
             'doctors',
             \App\Http\Controllers\Admin\DoctorController::class
         )
-        ->except(['show'])
-        ->names('admin.doctors');
+            ->except(['show'])
+            ->names('admin.doctors');
 
 
         // ==================================================
@@ -115,7 +120,7 @@ Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
             'patients',
             \App\Http\Controllers\Admin\PatientController::class
         )
-         ->except(['show'])
+            ->except(['show'])
             ->names('admin.patients');
 
         // Detail pasien beserta riwayatnya
@@ -123,7 +128,6 @@ Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
             '/patients/{patient}',
             [\App\Http\Controllers\Admin\PatientController::class, 'show']
         )->name('admin.patients.show');
-
 
 
         // ==================================================
@@ -134,8 +138,8 @@ Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
             'schedules',
             \App\Http\Controllers\Admin\DoctorScheduleController::class
         )
-        ->except(['show'])
-        ->names('admin.schedules');
+            ->except(['show'])
+            ->names('admin.schedules');
 
 
         // ==================================================
@@ -146,8 +150,8 @@ Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
             'appointments',
             \App\Http\Controllers\Admin\AppointmentController::class
         )
-        ->except(['show'])
-        ->names('admin.appointments');
+            ->except(['show'])
+            ->names('admin.appointments');
 
 
         // ==================================================
@@ -167,24 +171,28 @@ Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
         Route::resource(
             'treatments',
             \App\Http\Controllers\Admin\TreatmentController::class
-        )
-        ->names('admin.treatments');
+        )->names('admin.treatments');
 
 
         // ==================================================
-        // RESEP OBAT
+        // DATA OBAT
         // ==================================================
 
         Route::resource(
             'medicines',
             \App\Http\Controllers\Admin\MedicineController::class
-        )
-        ->names('admin.medicines');
+        )->names('admin.medicines');
+
+
+        // ==================================================
+        // RESEP OBAT ADMIN
+        // ==================================================
 
         Route::get(
             '/prescriptions',
             [\App\Http\Controllers\Admin\PrescriptionController::class, 'index']
         )->name('admin.prescriptions.index');
+
         Route::get(
             '/prescriptions/{prescription}',
             [\App\Http\Controllers\Admin\PrescriptionController::class, 'show']
@@ -216,12 +224,19 @@ Route::middleware(['auth', 'role:admin,demo', DemoReadOnlyMiddleware::class,])
             'payments',
             \App\Http\Controllers\Admin\PaymentController::class
         )
-        ->except(['show'])
-        ->names('admin.payments');
+            ->except(['show'])
+            ->names('admin.payments');
 
-        Route::get('/login-histories',
-        [LoginHistoryController::class, 'index']
+
+        // ==================================================
+        // RIWAYAT LOGIN
+        // ==================================================
+
+        Route::get(
+            '/login-histories',
+            [LoginHistoryController::class, 'index']
         )->name('admin.login-histories.index');
+
     });
 
 
@@ -240,7 +255,7 @@ Route::middleware(['auth', 'role:dokter'])
         Route::get('/dashboard', [DoctorDashboardController::class, 'index'])
             ->name('dokter.dashboard');
 
-            
+
         // ==================================================
         // APPOINTMENT DOKTER
         // ==================================================
@@ -270,13 +285,11 @@ Route::middleware(['auth', 'role:dokter'])
             [DentalRecordController::class, 'index']
         )->name('dokter.dental-records.index');
 
-
         // Form tambah rekam medis
         Route::get(
             '/dental-records/create',
             [DentalRecordController::class, 'create']
         )->name('dokter.dental-records.create');
-
 
         // Simpan rekam medis
         Route::post(
@@ -284,41 +297,69 @@ Route::middleware(['auth', 'role:dokter'])
             [DentalRecordController::class, 'store']
         )->name('dokter.dental-records.store');
 
+        // Update rekam medis
+        Route::put(
+            '/dental-records/{dentalRecord}',
+            [DentalRecordController::class, 'update']
+        )->name('dokter.dental-records.update');
+
 
         // ==================================================
         // ODONTOGRAM
         // ==================================================
 
         Route::get(
-        '/odontogram',
-        [DentalRecordController::class, 'odontogram']
+            '/odontogram',
+            [DentalRecordController::class, 'odontogram']
         )->name('dokter.odontogram.index');
 
+
+        // ==================================================
+        // RESEP OBAT DOKTER
+        // ==================================================
+
+        // Daftar resep
         Route::get(
-        '/prescriptions',
-        [PrescriptionController::class, 'index']
+            '/prescriptions',
+            [PrescriptionController::class, 'index']
         )->name('dokter.prescriptions.index');
 
+        // Form tambah resep
         Route::get(
-        '/prescriptions/create',
-        [PrescriptionController::class, 'create']
+            '/prescriptions/create',
+            [PrescriptionController::class, 'create']
         )->name('dokter.prescriptions.create');
 
+        // Simpan resep
         Route::post(
-        '/prescriptions',
-        [PrescriptionController::class, 'store']
+            '/prescriptions',
+            [PrescriptionController::class, 'store']
         )->name('dokter.prescriptions.store');
 
+        // Form edit resep
         Route::get(
-        '/prescriptions/{prescription}',
-        [PrescriptionController::class, 'show']
+            '/prescriptions/{prescription}/edit',
+            [PrescriptionController::class, 'edit']
+        )->name('dokter.prescriptions.edit');
+
+        // Update resep
+        Route::put(
+            '/prescriptions/{prescription}',
+            [PrescriptionController::class, 'update']
+        )->name('dokter.prescriptions.update');
+
+        // Hapus resep
+        Route::delete(
+            '/prescriptions/{prescription}',
+            [PrescriptionController::class, 'destroy']
+        )->name('dokter.prescriptions.destroy');
+
+        // Detail resep
+        Route::get(
+            '/prescriptions/{prescription}',
+            [PrescriptionController::class, 'show']
         )->name('dokter.prescriptions.show');
 
-
-        Route::put(
-            '/dental-records/{dentalRecord}',
-            [DentalRecordController::class, 'update']
-        )->name('dokter.dental-records.update');
     });
 
 
@@ -339,6 +380,10 @@ Route::middleware(['auth', 'role:pasien'])
             [PatientDashboardController::class, 'index']
         )->name('pasien.dashboard');
 
+
+        // ==================================================
+        // APPOINTMENT PASIEN
+        // ==================================================
 
         Route::get(
             '/appointments',

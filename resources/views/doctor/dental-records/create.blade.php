@@ -223,7 +223,7 @@
 
                     <span class="px-3 py-2 rounded-lg bg-green-50 text-green-700 text-xs font-semibold">
 
-                        Sehat
+                        Missing
 
                     </span>
 
@@ -254,6 +254,30 @@
                     <span class="px-3 py-2 rounded-lg bg-orange-50 text-orange-700 text-xs font-semibold">
 
                         Pulpitis
+
+                    </span>
+
+                    <span class="px-3 py-2 rounded-lg bg-orange-50 text-orange-700 text-xs font-semibold">
+
+                        Impaksi
+
+                    </span>
+
+                    <span class="px-3 py-2 rounded-lg bg-orange-50 text-orange-700 text-xs font-semibold">
+
+                        Pre Empsi
+
+                    </span>
+
+                    <span class="px-3 py-2 rounded-lg bg-orange-50 text-orange-700 text-xs font-semibold">
+
+                        GIC
+
+                    </span>
+
+                    <span class="px-3 py-2 rounded-lg bg-orange-50 text-orange-700 text-xs font-semibold">
+
+                        COK
 
                     </span>
 
