@@ -120,6 +120,20 @@
 
             id="medicalRecordForm">
 
+            @if ($errors->any())
+    <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+        <h3 class="font-semibold text-red-700 mb-2">
+            Terdapat kesalahan pada input:
+        </h3>
+
+        <ul class="list-disc list-inside text-sm text-red-600">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
             @csrf
 
             @method('PUT')
@@ -244,6 +258,21 @@
 
                         Pulpitis
 
+                    </span>
+
+                    <span class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                        Impaksi
+                    </span>
+                    
+                    <span class="px-3 py-2 rounded-lg bg-pink-50 text-pink-700 text-xs font-semibold">
+                        Erupsi Sebagian
+                    </span>
+                    
+                    <span class="px-3 py-2 rounded-lg bg-cyan-50 text-cyan-700 text-xs font-semibold">
+                        GIC
+                    </span>
+                    <span class="px-3 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold">
+                        Komposit (COF)
                     </span>
 
                 </div>
@@ -376,6 +405,22 @@
 
                                 Pulpitis
 
+                            </button>
+
+                            <button type="button" data-condition="impaksi" class="condition-btn px-3 py-2 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                                Impaksi
+                            </button>
+                            
+                            <button type="button" data-condition="erupsi_sebagian" class="condition-btn px-3 py-2 rounded-lg bg-pink-100 text-pink-700 text-xs font-semibold">
+                                Erupsi Sebagian
+                            </button>
+                            
+                            <button type="button" data-condition="gic" class="condition-btn px-3 py-2 rounded-lg bg-cyan-100 text-cyan-700 text-xs font-semibold">
+                                GIC
+                            </button>
+                            
+                            <button type="button" data-condition="cof" class="condition-btn px-3 py-2 rounded-lg bg-amber-100 text-amber-700 text-xs font-semibold">
+                                Komposit (COF)
                             </button>
 
                         </div>
@@ -708,7 +753,7 @@
 
                             <p class="text-xs text-gray-500">
 
-                                Permukaan diperiksa
+                                Jumlah kondisi tercatat
 
                             </p>
 
@@ -1026,6 +1071,23 @@
 
         }
 
+        .tooth-surface.condition-impaksi {
+            fill: #e0e7ff;
+            stroke: #4f46e5;
+        }
+        .tooth-surface.condition-erupsi-sebagian {
+            fill: #fce7f3;
+            stroke: #db2777;
+        }
+        .tooth-surface.condition-gic {
+            fill: #cffafe;
+            stroke: #0891b2;
+        }
+        .tooth-surface.condition-cof {
+            fill: #fef3c7;
+            stroke: #b45309;
+        }
+
     </style>
 
     {{-- =========================================================
@@ -1090,57 +1152,58 @@
 
             */
 
-            const conditions = {
+            
+const conditions = {
+    sehat: {
+        label: 'Sehat',
+        className: 'condition-sehat'
+    },
+    karies: {
+        label: 'Karies',
+        className: 'condition-karies'
+    },
+    tambalan: {
+        label: 'Tambalan',
+        className: 'condition-tambalan'
+    },
+    hilang: {
+        label: 'Hilang',
+        className: 'condition-hilang'
+    },
+    mahkota: {
+        label: 'Mahkota',
+        className: 'condition-mahkota'
+    },
+    pulpitis: {
+        label: 'Pulpitis',
+        className: 'condition-pulpitis'
+    },
+    impaksi: {
+        label: 'Impaksi',
+        className: 'condition-impaksi'
+    },
+    erupsi_sebagian: {
+        label: 'Erupsi Sebagian',
+        className: 'condition-erupsi-sebagian'
+    },
+    gic: {
+        label: 'GIC',
+        className: 'condition-gic'
+    },
+    cof: {
+        label: 'Komposit (COF)',
+        className: 'condition-cof'
+    }
+};
 
-                sehat: {
+const toothLevelConditions = [
+    'hilang',
+    'mahkota',
+    'pulpitis',
+    'impaksi',
+    'erupsi_sebagian'
+];
 
-                    label: 'Sehat',
-
-                    className: 'condition-sehat'
-
-                },
-
-                karies: {
-
-                    label: 'Karies',
-
-                    className: 'condition-karies'
-
-                },
-
-                tambalan: {
-
-                    label: 'Tambalan',
-
-                    className: 'condition-tambalan'
-
-                },
-
-                hilang: {
-
-                    label: 'Hilang',
-
-                    className: 'condition-hilang'
-
-                },
-
-                mahkota: {
-
-                    label: 'Mahkota',
-
-                    className: 'condition-mahkota'
-
-                },
-
-                pulpitis: {
-
-                    label: 'Pulpitis',
-
-                    className: 'condition-pulpitis'
-
-                }
-
-            };
 
             /*
 
@@ -1274,125 +1337,108 @@
 
             */
 
-            function setCondition(condition) {
+            
+function setCondition(condition) {
 
-                if (
+    if (!selectedTooth) {
+        alert('Silakan pilih gigi terlebih dahulu.');
+        return;
+    }
 
-                    !selectedTooth ||
+    if (!conditions[condition]) return;
 
-                    !selectedSurface
+    if (!odontogram[selectedTooth]) {
+        odontogram[selectedTooth] = {};
+    }
 
-                ) {
+    // Kondisi seluruh gigi.
+    if (toothLevelConditions.includes(condition)) {
 
-                    alert(
-
-                        'Silakan pilih permukaan gigi terlebih dahulu.'
-
-                    );
-
-                    return;
-
-                }
-
-                if (!conditions[condition]) {
-
-                    return;
-
-                }
-
-                /*
-
-                |--------------------------------------------------------------------------
-
-                | Buat struktur data
-
-                |--------------------------------------------------------------------------
-
-                */
-
-                if (!odontogram[selectedTooth]) {
-
-                    odontogram[selectedTooth] = {};
-
-                }
-
-                odontogram[selectedTooth][selectedSurface] =
-
-                    condition;
-
-                /*
-
-                |--------------------------------------------------------------------------
-
-                | Hidden input
-
-                |--------------------------------------------------------------------------
-
-                */
-
-                createInput(
-
-                    selectedTooth,
-
-                    selectedSurface,
-
-                    condition
-
-                );
-
-                /*
-
-                |--------------------------------------------------------------------------
-
-                | Update tampilan SVG
-
-                |--------------------------------------------------------------------------
-
-                */
-
-                surfaces.forEach(function (surface) {
-
-                    const wrapper =
-
-                        surface.closest('.tooth-wrapper');
-
-                    if (
-
-                        wrapper.dataset.tooth ===
-
-                        selectedTooth &&
-
-                        surface.dataset.surface ===
-
-                        selectedSurface
-
-                    ) {
-
-                        Object.values(conditions)
-
-                            .forEach(function (item) {
-
-                                surface.classList.remove(
-
-                                    item.className
-
-                                );
-
-                            });
-
-                        surface.classList.add(
-
-                            conditions[condition].className
-
-                        );
-
-                    }
-
-                });
-
-                updateSummary();
-
+        // Hapus kondisi sebelumnya.
+        odontogramInputs.querySelectorAll('input').forEach(input => {
+            if (input.name.startsWith(`odontogram_data[${selectedTooth}]`)) {
+                input.remove();
             }
+        });
+
+        const wrapper = Array.from(wrappers).find(
+            element => element.dataset.tooth === selectedTooth
+        );
+
+        if (!wrapper) return;
+
+        wrapper.querySelectorAll('.tooth-surface').forEach(surface => {
+            Object.values(conditions).forEach(item => {
+                surface.classList.remove(item.className);
+            });
+
+            surface.classList.add(conditions[condition].className);
+        });
+
+        odontogram[selectedTooth] = {
+            status: condition
+        };
+
+        createInput(selectedTooth, 'status', condition);
+
+    } else {
+
+        if (!selectedSurface) {
+            alert('Silakan pilih permukaan gigi terlebih dahulu.');
+            return;
+        }
+
+        // Hapus status seluruh gigi jika ada.
+        if (odontogram[selectedTooth].status) {
+            delete odontogram[selectedTooth].status;
+
+            const statusInput = odontogramInputs.querySelector(
+                `input[name="odontogram_data[${selectedTooth}][status]"]`
+            );
+
+            if (statusInput) statusInput.remove();
+
+            const wrapper = Array.from(wrappers).find(
+                element => element.dataset.tooth === selectedTooth
+            );
+
+            wrapper.querySelectorAll('.tooth-surface').forEach(surface => {
+                Object.values(conditions).forEach(item => {
+                    surface.classList.remove(item.className);
+                });
+            });
+        }
+
+        odontogram[selectedTooth][selectedSurface] = condition;
+
+        createInput(
+            selectedTooth,
+            selectedSurface,
+            condition
+        );
+
+        const wrapper = Array.from(wrappers).find(
+            element => element.dataset.tooth === selectedTooth
+        );
+
+        const surface = Array.from(
+            wrapper.querySelectorAll('.tooth-surface')
+        ).find(
+            element => element.dataset.surface === selectedSurface
+        );
+
+        if (surface) {
+            Object.values(conditions).forEach(item => {
+                surface.classList.remove(item.className);
+            });
+
+            surface.classList.add(conditions[condition].className);
+        }
+    }
+
+    updateSummary();
+}
+
 
             /*
 
@@ -1544,62 +1590,66 @@
 
             }
 
-            // Tampilkan kondisi odontogram yang tersimpan.
             
-            Object.entries(odontogram).forEach(([tooth, toothData]) => {
-            
-                if (!toothData || typeof toothData !== 'object') {
-            
-                    return;
-            
-                }
+// Memulihkan kondisi odontogram yang sudah tersimpan.
+Object.entries(odontogram).forEach(([tooth, toothData]) => {
 
-                Object.entries(toothData).forEach(([surfaceName, condition]) => {
-            
-                    if (!conditions[condition]) {
-            
-                        return;
-            
-                    }
+    if (!toothData || typeof toothData !== 'object') {
+        return;
+    }
 
-                    const wrapper = Array.from(wrappers).find(
-            
-                        element => element.dataset.tooth === tooth
-            
-                    );
+    // Pastikan nomor gigi tersedia pada SVG.
+    const wrapper = Array.from(wrappers).find(
+        element => element.dataset.tooth === tooth
+    );
 
-                    if (!wrapper) {
-            
-                        return;
-            
-                    }
+    if (!wrapper) {
+        return;
+    }
 
-                    const surface = Array.from(
-            
-                        wrapper.querySelectorAll('.tooth-surface')
-            
-                    ).find(
-            
-                        element => element.dataset.surface === surfaceName
-            
-                    );
+    // Pulihkan kondisi seluruh gigi.
+    if (
+        toothData.status &&
+        conditions[toothData.status] &&
+        toothLevelConditions.includes(toothData.status)
+    ) {
+        wrapper.querySelectorAll('.tooth-surface').forEach(surface => {
+            surface.classList.add(
+                conditions[toothData.status].className
+            );
+        });
 
-                    if (!surface) {
-            
-                        return;
-            
-                    }
+        createInput(tooth, 'status', toothData.status);
 
-                    surface.classList.add(conditions[condition].className);
+        return;
+    }
 
-                    createInput(tooth, surfaceName, condition);
-            
-                });
-            
-            });
+    // Pulihkan kondisi masing-masing permukaan.
+    Object.entries(toothData).forEach(([surfaceName, condition]) => {
 
-            updateSummary();
+        if (!conditions[condition]) {
+            return;
+        }
 
+        const surface = Array.from(
+            wrapper.querySelectorAll('.tooth-surface')
+        ).find(
+            element => element.dataset.surface === surfaceName
+        );
+
+        if (!surface) {
+            return;
+        }
+
+        surface.classList.add(
+            conditions[condition].className
+        );
+
+        createInput(tooth, surfaceName, condition);
+    });
+});
+
+updateSummary();
         });
 
     </script>

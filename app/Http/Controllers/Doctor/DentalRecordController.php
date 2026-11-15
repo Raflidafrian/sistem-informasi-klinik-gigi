@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\DentalRecord;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 
 class DentalRecordController extends Controller
@@ -99,10 +100,11 @@ class DentalRecordController extends Controller
             'notes' => 'nullable|string|max:5000',
 
             'odontogram_data' => 'nullable|array',
-            
-            'odontogram_data.*' => 'array',
 
-            'odontogram_data.*.*'   => 'in:sehat,karies,tambalan,hilang,mahkota,pulpitis',
+            'odontogram_data.*' => 'array',
+            
+            'odontogram_data.*.*' => ['required','in:sehat,karies,tambalan,hilang,mahkota,pulpitis,impaksi,erupsi_sebagian,gic,cof',
+            ],
         ]);
 
 
@@ -119,7 +121,10 @@ class DentalRecordController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $appointment = Appointment::with('patient')
+        $appointment = Appointment::with([
+            'patient',
+            'dentalRecord'
+            ])
             ->where('id', $validated['appointment_id'])
             ->where('doctor_id', $doctor->id)
             ->firstOrFail();
@@ -135,8 +140,8 @@ class DentalRecordController extends Controller
 
             return back()->withErrors([
                 'appointment_id' => 'Rekam medis untuk appointment ini sudah tersedia.'
-            ]);
-        }
+                ])->withInput();
+            }
 
 
         /*
@@ -147,40 +152,28 @@ class DentalRecordController extends Controller
 
         
 
-        DentalRecord::create([
+       DB::transaction(function () use ($validated, $appointment, $doctor) {
+        
+       DentalRecord::create([
+        'appointment_id' => $appointment->id,
+        'patient_id' => $appointment->patient_id,
+        'doctor_id' => $doctor->id,
+        'odontogram_data' => $validated['odontogram_data'] ?? [],
+        'diagnosis' => $validated['diagnosis'] ?? null,
+        'treatment' => $validated['treatment'] ?? null,
+        'notes' => $validated['notes'] ?? null,
+    ]);
 
-            'appointment_id' => $appointment->id,
+    $appointment->update([
+        'status' => 'completed',
+    ]);
 
-            'patient_id' => $appointment->patient_id,
-
-            'doctor_id' => $doctor->id,
-
-            'odontogram_data' =>
-                $validated['odontogram_data'] ?? [],
-
-            'diagnosis' =>
-                $validated['diagnosis'] ?? null,
-
-            'treatment' =>
-                $validated['treatment'] ?? null,
-
-            'notes' =>
-                $validated['notes'] ?? null,
-
-        ]);
-
-
+});
         /*
         |--------------------------------------------------------------------------
         | Appointment selesai
         |--------------------------------------------------------------------------
         */
-
-        $appointment->update([
-            'status' => 'completed'
-        ]);
-
-
         return redirect()
             ->route('dokter.queue.index')
             ->with(
@@ -211,30 +204,47 @@ class DentalRecordController extends Controller
         );
     }
 
-    public function update(Request $request, DentalRecord $dentalRecord)
+    /**
+ * Perbarui rekam medis
+ */
+public function update(Request $request, DentalRecord $dentalRecord)
 {
     $doctor = Auth::user()->doctor;
 
-    if (!$doctor || $dentalRecord->doctor_id !== $doctor->id) {
-        abort(403);
+    // Pastikan rekam medis milik dokter yang sedang login.
+    if (
+        !$doctor ||
+        (int) $dentalRecord->doctor_id !== (int) $doctor->id
+    ) {
+        abort(403, 'Kamu tidak memiliki akses ke rekam medis ini.');
     }
 
+    // Validasi data.
     $validated = $request->validate([
         'diagnosis' => 'nullable|string|max:5000',
         'treatment' => 'nullable|string|max:5000',
         'notes' => 'nullable|string|max:5000',
+
         'odontogram_data' => 'nullable|array',
         'odontogram_data.*' => 'array',
-        'odontogram_data.*.*' => 'in:sehat,karies,tambalan,hilang,mahkota,pulpitis',
+        'odontogram_data.*.*' => [
+            'required',
+            'in:sehat,karies,tambalan,hilang,mahkota,pulpitis,impaksi,erupsi_sebagian,gic,cof',
+        ],
     ]);
 
+    // Perbarui rekam medis.
     $dentalRecord->update([
         'diagnosis' => $validated['diagnosis'] ?? null,
         'treatment' => $validated['treatment'] ?? null,
         'notes' => $validated['notes'] ?? null,
-        'odontogram_data' => $validated['odontogram_data']
-            ?? $dentalRecord->odontogram_data
-            ?? [],
+
+        'odontogram_data' => array_key_exists(
+            'odontogram_data',
+            $validated
+        )
+            ? $validated['odontogram_data']
+            : ($dentalRecord->odontogram_data ?? []),
     ]);
 
     return redirect()
