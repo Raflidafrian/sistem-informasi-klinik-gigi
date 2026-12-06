@@ -757,17 +757,17 @@
 <section class="stats">
 
     <div class="stat">
-        <h3>10+</h3>
+        <h3>17</h3>
         <p>Tahun Pengalaman</p>
     </div>
 
     <div class="stat">
-        <h3>1.000+</h3>
+        <h3>3000</h3>
         <p>Pasien Ditangani</p>
     </div>
 
     <div class="stat">
-        <h3>2+</h3>
+        <h3>2</h3>
         <p>Tenaga Profesional</p>
     </div>
 
@@ -1009,7 +1009,7 @@
                 <br>
                 📞 0856-7551-120
                 <br>
-                ✉️ dentalcare@gmail.com
+                ✉️ drg.juhrowiyah@gmail.com
             </p>
 
         </div>
