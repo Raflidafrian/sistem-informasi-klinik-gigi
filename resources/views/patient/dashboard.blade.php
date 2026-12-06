@@ -51,10 +51,6 @@
             <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
 
                 <div>
-                    <p class="mb-2 text-sm font-medium text-teal-100">
-                        DASHBOARD PASIEN
-                    </p>
-
                     <h1 class="text-2xl font-bold md:text-3xl">
                         Selamat Datang, {{ auth()->user()->name }}!
                     </h1>
