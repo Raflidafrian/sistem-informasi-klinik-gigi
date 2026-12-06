@@ -748,7 +748,6 @@
     >
 
 </div>
-    </div>
 
 </section>
 
