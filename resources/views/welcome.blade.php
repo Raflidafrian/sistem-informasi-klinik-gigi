@@ -743,7 +743,7 @@
     <div class="hero-image">
 
     <img
-        src="{{ asset('storage/images/profil-welcome-dentalcare.png') }}"
+        src="{{ asset('images/profil-welcome-dentalcare.png') }}"
         alt="Ilustrasi Dokter Gigi DentalCare"
     >
 
