@@ -92,16 +92,10 @@
                     'icon' => 'home',
                 ],
                 [
-                    'label' => 'Appointment',
+                    'label' => 'Data Appointment',
                     'route' => 'dokter.appointments.index',
                     'active' => 'dokter.appointments.*',
                     'icon' => 'calendar',
-                ],
-                [
-                    'label' => 'Antrian Pasien',
-                    'route' => 'dokter.queue.index',
-                    'active' => 'dokter.queue.*',
-                    'icon' => 'users',
                 ],
                 [
                     'label' => 'Rekam Medis',

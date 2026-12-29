@@ -36,7 +36,7 @@ class DentalRecordController extends Controller
 
         if (!$appointmentId) {
             return redirect()
-                ->route('dokter.queue.index')
+                ->route('dokter.appointments.index')
                 ->with('error', 'Appointment tidak ditemukan.');
         }
 
@@ -68,13 +68,25 @@ class DentalRecordController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($appointment->dentalRecord) {
+        // Jika rekam medis sudah tersedia, buka halaman edit.
+if ($appointment->dentalRecord) {
 
-            return view(
-                'doctor.dental-records.edit',
-                compact('appointment')
-            );
-        }
+    return view(
+        'doctor.dental-records.edit',
+        compact('appointment')
+    );
+}
+
+// Appointment harus dikonfirmasi sebelum pemeriksaan dimulai.
+if ($appointment->status !== 'confirmed') {
+
+    return redirect()
+        ->route('dokter.appointments.index')
+        ->with(
+            'error',
+            'Pemeriksaan hanya dapat dilakukan pada appointment yang sudah dikonfirmasi.'
+        );
+}
 
 
         return view(
@@ -128,7 +140,24 @@ class DentalRecordController extends Controller
             ->where('id', $validated['appointment_id'])
             ->where('doctor_id', $doctor->id)
             ->firstOrFail();
+            
+            // Cegah membuat rekam medis dua kali.
+if ($appointment->dentalRecord) {
 
+    return back()->withErrors([
+        'appointment_id' => 'Rekam medis untuk appointment ini sudah tersedia.'
+    ])->withInput();
+}
+
+// Pastikan appointment sudah dikonfirmasi.
+if ($appointment->status !== 'confirmed') {
+
+    return back()
+        ->with(
+            'error',
+            'Appointment belum dikonfirmasi atau tidak dapat diperiksa.'
+        );
+}
 
         /*
         |--------------------------------------------------------------------------
@@ -175,7 +204,7 @@ class DentalRecordController extends Controller
         |--------------------------------------------------------------------------
         */
         return redirect()
-            ->route('dokter.queue.index')
+            ->route('dokter.appointments.index')
             ->with(
                 'success',
                 'Rekam medis berhasil disimpan.'

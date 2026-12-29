@@ -4,7 +4,7 @@
     </x-slot>
 
     <x-slot name="header">
-        Appointment
+        Data Appointment
     </x-slot>
 
     <div class="mb-6">
@@ -75,6 +75,57 @@
 </div>
 
 
+{{-- RINGKASAN APPOINTMENT --}}
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+
+    {{-- TOTAL PASIEN --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">
+            Total Appointment
+        </p>
+
+        <p class="text-3xl font-bold text-slate-900 mt-2">
+            {{ $appointments->count() }}
+        </p>
+    </div>
+
+    {{-- MENUNGGU KONFIRMASI --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">
+            Menunggu Konfirmasi
+        </p>
+
+        <p class="text-3xl font-bold text-yellow-600 mt-2">
+            {{ $appointments->where('status', 'pending')->count() }}
+        </p>
+    </div>
+
+    {{-- MENUNGGU PEMERIKSAAN --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">
+            Menunggu Pemeriksaan
+        </p>
+
+        <p class="text-3xl font-bold text-blue-600 mt-2">
+            {{ $appointments->where('status', 'confirmed')->count() }}
+        </p>
+    </div>
+
+    {{-- SELESAI --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <p class="text-sm text-slate-500">
+            Pemeriksaan Selesai
+        </p>
+
+        <p class="text-3xl font-bold text-green-600 mt-2">
+            {{ $appointments->where('status', 'completed')->count() }}
+        </p>
+    </div>
+
+</div>
+
+
+
     {{-- TABLE --}}
     <div class="w-full max-w-full bg-white rounded-xl border border-slate-200">
         <div
@@ -85,7 +136,7 @@
                 <thead class="bg-slate-50 border-b">
                     <tr>
                         <th class="px-6 py-4 text-left text-sm font-semibold">
-                            No
+                            No. Antrean
                         </th>
 
                         <th class="px-6 py-4 text-left text-sm font-semibold">
@@ -114,7 +165,9 @@
                     @forelse($appointments as $appointment)
                         <tr class="hover:bg-slate-50">
                             <td class="px-6 py-4">
-                                {{ $loop->iteration }}
+                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                                    {{ $loop->iteration }}
+                                </div>
                             </td>
 
                             <td class="px-6 py-4 font-semibold">
@@ -141,9 +194,9 @@
                                         Menunggu
                                     </span>
                                 @elseif($appointment->status === 'confirmed')
-                                    <span class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
-                                        Dikonfirmasi
-                                    </span>
+                                <span class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
+                                    Menunggu Pemeriksaan
+                                </span>
                                 @elseif($appointment->status === 'completed')
                                     <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700">
                                         Selesai

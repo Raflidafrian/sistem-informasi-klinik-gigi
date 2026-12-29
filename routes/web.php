@@ -257,23 +257,13 @@ Route::middleware(['auth', 'role:dokter'])
 
 
         // ==================================================
-        // APPOINTMENT DOKTER
+        // DATA APPOINTMENT DOKTER
         // ==================================================
 
         Route::get(
             '/appointments',
             [AppointmentController::class, 'index']
         )->name('dokter.appointments.index');
-
-
-        // ==================================================
-        // ANTRIAN PASIEN
-        // ==================================================
-
-        Route::get(
-            '/queue',
-            [AppointmentController::class, 'queue']
-        )->name('dokter.queue.index');
 
 
         // ==================================================

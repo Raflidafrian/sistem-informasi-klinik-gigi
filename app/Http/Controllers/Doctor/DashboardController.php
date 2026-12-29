@@ -11,19 +11,20 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $doctor = Doctor::where(
-            'user_id',
-            Auth::id()
-        )->firstOrFail();
+        // Ambil data dokter yang sedang login.
+        $doctor = Doctor::where('user_id', Auth::id())
+            ->firstOrFail();
 
+        // Ambil seluruh appointment dokter hari ini.
         $todayAppointments = Appointment::with([
             'patient.user'
         ])
-        ->where('doctor_id', $doctor->id)
-        ->whereDate('appointment_date', today())
-        ->orderBy('appointment_time')
-        ->get();
+            ->where('doctor_id', $doctor->id)
+            ->whereDate('appointment_date', today())
+            ->orderBy('appointment_time')
+            ->get();
 
+        // Statistik appointment.
         $totalToday = $todayAppointments->count();
 
         $pendingToday = $todayAppointments
@@ -38,16 +39,18 @@ class DashboardController extends Controller
             ->where('status', 'completed')
             ->count();
 
-        return view(
-            'doctor.dashboard',
-            compact(
-                'doctor',
-                'todayAppointments',
-                'totalToday',
-                'pendingToday',
-                'confirmedToday',
-                'completedToday'
-            )
-        );
+        $cancelledToday = $todayAppointments
+            ->where('status', 'cancelled')
+            ->count();
+
+        return view('doctor.dashboard', compact(
+            'doctor',
+            'todayAppointments',
+            'totalToday',
+            'pendingToday',
+            'confirmedToday',
+            'completedToday',
+            'cancelledToday'
+        ));
     }
 }

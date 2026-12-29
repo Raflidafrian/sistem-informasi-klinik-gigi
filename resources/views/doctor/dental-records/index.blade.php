@@ -23,12 +23,12 @@
             </div>
 
             <a
-                href="{{ route('dokter.queue.index') }}"
+                href="{{ route('dokter.appointments.index') }}"
                 class="inline-flex items-center rounded-lg bg-blue-600
                        px-4 py-2.5 text-sm font-semibold text-white
                        hover:bg-blue-700"
             >
-                Lihat Antrian Pasien
+                Data Appointment
             </a>
         </div>
 
@@ -281,12 +281,12 @@
                     </p>
 
                     <a
-                        href="{{ route('dokter.queue.index') }}"
+                        href="{{ route('dokter.appointments.index') }}"
                         class="mt-5 inline-flex items-center rounded-lg
                                bg-blue-600 px-5 py-2.5 text-sm
                                font-semibold text-white hover:bg-blue-700"
                     >
-                        Lihat Antrian Pasien
+                        Lihat Data Appointment
                     </a>
 
                 </div>
