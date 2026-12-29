@@ -98,6 +98,13 @@ Route::middleware([
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('admin.dashboard');
+        
+        // ==================================================
+        // CETAK LAPORAN KINERJA DOKTER
+        // ==================================================
+        Route::get('/reports/doctor-performance/pdf', 
+        [AdminDashboardController::class, 'exportPdf']
+        )->name('admin.reports.doctor-performance.pdf');
 
 
         // ==================================================
