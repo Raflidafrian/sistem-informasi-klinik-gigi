@@ -9,6 +9,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Doctor\DashboardController as DoctorDashboardController;
 use App\Http\Controllers\Patient\DashboardController as PatientDashboardController;
+use App\Http\Controllers\Doctor\InformedConsentController as DoctorInformedConsentController;
+use App\Http\Controllers\Admin\InformedConsentController as AdminInformedConsentController;
 
 // Dokter
 use App\Http\Controllers\Doctor\DentalRecordController;
@@ -244,6 +246,20 @@ Route::middleware([
             [LoginHistoryController::class, 'index']
         )->name('admin.login-histories.index');
 
+        // ==================================================
+// INFORMED CONSENT ADMIN
+// ==================================================
+
+Route::get(
+    '/informed-consents',
+    [AdminInformedConsentController::class, 'index']
+)->name('admin.informed-consents.index');
+
+Route::get(
+    '/informed-consents/{informedConsent}',
+    [AdminInformedConsentController::class, 'show']
+)->name('admin.informed-consents.show');
+
     });
 
 
@@ -357,8 +373,40 @@ Route::middleware(['auth', 'role:dokter'])
             [PrescriptionController::class, 'show']
         )->name('dokter.prescriptions.show');
 
-    });
+         // ==================================================
+// INFORMED CONSENT DOKTER
+// ==================================================
 
+Route::get(
+    '/informed-consents',
+    [DoctorInformedConsentController::class, 'index']
+)->name('dokter.informed-consents.index');
+
+Route::get(
+    '/informed-consents/create',
+    [DoctorInformedConsentController::class, 'create']
+)->name('dokter.informed-consents.create');
+
+Route::post(
+    '/informed-consents',
+    [DoctorInformedConsentController::class, 'store']
+)->name('dokter.informed-consents.store');
+
+Route::get(
+    '/informed-consents/{informedConsent}',
+    [DoctorInformedConsentController::class, 'show']
+)->name('dokter.informed-consents.show');
+
+// ==================================================
+// PENANDATANGANAN INFORMED CONSENT
+// ==================================================
+
+Route::post(
+    '/informed-consents/{informedConsent}/sign',
+    [DoctorInformedConsentController::class, 'sign']
+)->name('dokter.informed-consents.sign');
+
+    });
 
 // ======================================================
 // PASIEN

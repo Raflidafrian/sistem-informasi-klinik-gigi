@@ -115,6 +115,12 @@
                     'active' => 'dokter.prescriptions.*',
                     'icon' => 'pill',
                 ],
+                [
+                    'label' => 'Informed Consent',
+                    'route' => 'dokter.informed-consents.index',
+                    'active' => 'dokter.informed-consents.*',
+                    'icon' => 'clipboard',
+                ],
             ];
         @endphp
 

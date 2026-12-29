@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\Doctor;
 use App\Models\Prescription;
+use App\Models\InformedConsent;
 
 class DentalRecord extends Model
 {
@@ -42,5 +43,10 @@ class DentalRecord extends Model
     public function prescription()
     {
         return $this->hasOne(Prescription::class);
+    }
+
+    public function informedConsents()
+    {
+        return $this->hasMany(InformedConsent::class);
     }
 }
