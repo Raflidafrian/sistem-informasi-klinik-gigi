@@ -397,6 +397,12 @@ Route::get(
     [DoctorInformedConsentController::class, 'show']
 )->name('dokter.informed-consents.show');
 
+// Hapus draft informed consent
+Route::delete(
+    '/informed-consents/{informedConsent}',
+    [DoctorInformedConsentController::class, 'destroy']
+)->name('dokter.informed-consents.destroy');
+
 // ==================================================
 // PENANDATANGANAN INFORMED CONSENT
 // ==================================================

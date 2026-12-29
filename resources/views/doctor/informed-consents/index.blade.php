@@ -24,6 +24,11 @@
                 {{ session('success') }}
             </div>
         @endif
+        @if (session('error'))
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {{ session('error') }}
+            </div>
+        @endif
 
         @if ($errors->any())
             <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -113,11 +118,39 @@
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-center">
-                                    <a href="{{ route('dokter.informed-consents.show', $consent->id) }}"
-                                       class="text-sm font-semibold text-blue-600 hover:text-blue-800">
-                                        Detail
-                                    </a>
-                                </td>
+    <div class="flex items-center justify-center gap-3">
+
+        {{-- DETAIL --}}
+        <a href="{{ route('dokter.informed-consents.show', $consent->id) }}"
+           class="text-sm font-semibold text-blue-600 hover:text-blue-800">
+            Detail
+        </a>
+
+        {{-- HAPUS DRAFT --}}
+        @if ($consent->status === 'draft')
+            <form
+                action="{{ route('dokter.informed-consents.destroy', $consent->id) }}"
+                method="POST"
+                onsubmit="return confirm('Apakah kamu yakin ingin menghapus draft Informed Consent ini? Data yang dihapus tidak dapat dikembalikan.');"
+            >
+                @csrf
+                @method('DELETE')
+
+                <button
+                    type="submit"
+                    class="text-sm font-semibold text-red-600 hover:text-red-800"
+                >
+                    Hapus
+                </button>
+            </form>
+        @else
+            <span class="text-xs text-gray-400">
+                -
+            </span>
+        @endif
+
+    </div>
+</td>
                             </tr>
                         @empty
                             <tr>

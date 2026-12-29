@@ -26,6 +26,34 @@ class InformedConsentController extends Controller
 
 
 /**
+ * Menghapus draft informed consent.
+ */
+public function destroy(InformedConsent $informedConsent)
+{
+    $doctor = $this->getDoctor();
+
+    // Pastikan dokumen milik dokter yang sedang login.
+    $consent = InformedConsent::whereHas('dentalRecord', function ($query) use ($doctor) {
+        $query->where('doctor_id', $doctor->id);
+    })->findOrFail($informedConsent->id);
+
+    // Dokumen yang sudah ditandatangani tidak boleh dihapus.
+    if ($consent->status !== 'draft') {
+        return redirect()
+            ->route('dokter.informed-consents.index')
+            ->with('error', 'Hanya dokumen berstatus Draft yang dapat dihapus.');
+    }
+
+    $consent->delete();
+
+    return redirect()
+        ->route('dokter.informed-consents.index')
+        ->with('success', 'Draft Informed Consent berhasil dihapus.');
+}
+
+
+
+/**
  * Memproses penandatanganan informed consent.
  */
 public function sign(Request $request, InformedConsent $informedConsent)
