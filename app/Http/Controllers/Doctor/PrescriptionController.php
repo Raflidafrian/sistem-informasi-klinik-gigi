@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
 
 class PrescriptionController extends Controller
 {
@@ -41,6 +42,94 @@ class PrescriptionController extends Controller
             }
         );
     }
+
+    /**
+ * Validasi data resep obat.
+ * Waktu minum hanya boleh unik dalam masing-masing obat,
+ * bukan dibandingkan dengan obat lainnya.
+ */
+private function validatePrescriptionItems(Request $request, bool $withRecord = false): array
+{
+    $rules = [
+        'notes' => [
+            'nullable',
+            'string',
+            'max:5000',
+        ],
+
+        'items' => [
+            'required',
+            'array',
+            'min:1',
+        ],
+
+        'items.*.medicine_id' => [
+            'required',
+            'integer',
+            'exists:medicines,id',
+        ],
+
+        'items.*.quantity' => [
+            'required',
+            'integer',
+            'min:1',
+        ],
+
+        'items.*.dosage' => [
+            'required',
+            'string',
+            'max:255',
+        ],
+
+        'items.*.usage_rule' => [
+            'required',
+            'in:1x1,2x1,3x1',
+        ],
+
+        'items.*.times' => [
+            'required',
+            'array',
+            'min:1',
+        ],
+
+        'items.*.times.*' => [
+            'required',
+            'in:pagi,siang,sore,malam',
+        ],
+    ];
+
+    if ($withRecord) {
+        $rules['dental_record_id'] = [
+            'required',
+            'integer',
+            'exists:dental_records,id',
+        ];
+    }
+
+    $validator = Validator::make($request->all(), $rules);
+
+    $validator->after(function ($validator) use ($request) {
+
+        foreach ($request->input('items', []) as $index => $item) {
+
+            $times = $item['times'] ?? [];
+
+            if (!is_array($times)) {
+                continue;
+            }
+
+            // Periksa duplikasi hanya pada obat yang sama.
+            if (count($times) !== count(array_unique($times))) {
+                $validator->errors()->add(
+                    "items.$index.times",
+                    'Waktu minum dalam satu obat tidak boleh dipilih berulang.'
+                );
+            }
+        }
+    });
+
+    return $validator->validate();
+}
 
     /**
      * Daftar resep obat.
@@ -96,60 +185,10 @@ class PrescriptionController extends Controller
     {
         $doctor = $this->getDoctor();
 
-        $validated = $request->validate([
-            'dental_record_id' => [
-                'required',
-                'integer',
-                'exists:dental_records,id',
-            ],
-
-            'notes' => [
-                'nullable',
-                'string',
-                'max:5000',
-            ],
-
-            'items' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'items.*.medicine_id' => [
-                'required',
-                'integer',
-                'exists:medicines,id',
-            ],
-
-            'items.*.quantity' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
-
-            'items.*.dosage' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'items.*.usage_rule' => [
-                'required',
-                'in:1x1,2x1,3x1',
-            ],
-
-            'items.*.times' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'items.*.times.*' => [
-                'required',
-                'distinct',
-                'in:pagi,siang,sore,malam',
-            ],
-        ]);
+        $validated = $this->validatePrescriptionItems(
+    $request,
+    true
+);
 
         DB::transaction(function () use ($validated, $doctor) {
 
@@ -326,54 +365,9 @@ class PrescriptionController extends Controller
         $prescription = $this->doctorPrescriptions($doctor)
             ->findOrFail($prescription->id);
 
-        $validated = $request->validate([
-            'notes' => [
-                'nullable',
-                'string',
-                'max:5000',
-            ],
-
-            'items' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'items.*.medicine_id' => [
-                'required',
-                'integer',
-                'exists:medicines,id',
-            ],
-
-            'items.*.quantity' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
-
-            'items.*.dosage' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'items.*.usage_rule' => [
-                'required',
-                'in:1x1,2x1,3x1',
-            ],
-
-            'items.*.times' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'items.*.times.*' => [
-                'required',
-                'distinct',
-                'in:pagi,siang,sore,malam',
-            ],
-        ]);
+       $validated = $this->validatePrescriptionItems(
+    $request
+);
 
         DB::transaction(function () use (
             $validated,
